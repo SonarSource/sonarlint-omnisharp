@@ -76,7 +76,8 @@ jobs:
             --configfile omnisharp-dotnet/nuget.config
 
           # Get OmniSharp fork from Binaries
-          mvn generate-resources -B -DskipIts -Pdownload-omnisharp-for-building
+          # The ZIP module depends on the packaged plugin JAR, which does not exist yet at this phase
+          mvn generate-resources -B -DskipIts -Pdownload-omnisharp-for-building -pl omnisharp-plugin -am
 
           # Build and run .NET unit tests
           dotnet test omnisharp-dotnet/SonarLint.OmniSharp.DotNet.Services.sln \

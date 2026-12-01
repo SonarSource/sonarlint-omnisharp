@@ -39,7 +39,7 @@ Use the following commands to build locally:
 
 ### Download OmniSharp fork
 
-`mvn generate-resources -Pdownload-omnisharp-for-building`
+`mvn generate-resources -Pdownload-omnisharp-for-building -pl omnisharp-plugin -am`
 
 ### Build .NET solution
 
