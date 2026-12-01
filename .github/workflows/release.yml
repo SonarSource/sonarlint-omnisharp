@@ -22,6 +22,6 @@ jobs:
     with:
       version: ${{ inputs.version }}
       slackChannel: C02E6L5C01H # squad-devex-private
-      publishToBinaries: false
+      publishToBinaries: true
       mavenCentralSync: true
       dryRun: ${{ inputs.dryRun }}
