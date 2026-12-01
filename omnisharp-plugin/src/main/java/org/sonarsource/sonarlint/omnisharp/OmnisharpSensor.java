@@ -68,7 +68,8 @@ public class OmnisharpSensor implements Sensor {
     descriptor
       .name("OmniSharp")
       .onlyOnLanguage(OmnisharpPluginConstants.LANGUAGE_KEY)
-      .createIssuesForRuleRepositories(OmnisharpPluginConstants.REPOSITORY_KEY);
+      .createIssuesForRuleRepositories(OmnisharpPluginConstants.REPOSITORY_KEY)
+      .onlyWhenConfiguration(c -> c.hasKey(CSharpPropertyDefinitions.getAnalyzerPath()));
   }
 
   @Override

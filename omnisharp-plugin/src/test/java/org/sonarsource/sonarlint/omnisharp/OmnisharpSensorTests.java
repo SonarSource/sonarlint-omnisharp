@@ -125,7 +125,10 @@ class OmnisharpSensorTests {
     assertThat(descriptor.name()).isEqualTo("OmniSharp");
     assertThat(descriptor.languages()).containsOnly(OmnisharpPluginConstants.LANGUAGE_KEY);
     assertThat(descriptor.ruleRepositories()).containsOnly(OmnisharpPluginConstants.REPOSITORY_KEY);
-    assertThat(descriptor.configurationPredicate()).isNull();
+    SensorContextTester configured = SensorContextTester.create(baseDir);
+    configured.settings().appendProperty(CSharpPropertyDefinitions.getAnalyzerPath(), OmnisharpTestUtils.ANALYZER_JAR.toString());
+    assertThat(descriptor.configurationPredicate().test(configured.config())).isTrue();
+    assertThat(descriptor.configurationPredicate().test(SensorContextTester.create(baseDir).config())).isFalse();
   }
 
   @Test
