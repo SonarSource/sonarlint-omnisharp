@@ -19,7 +19,6 @@
     <maven.test.redirectTestOutputToFile>true</maven.test.redirectTestOutputToFile>
     <sonarAnalyzer.directory>${project.build.directory}/analyzer</sonarAnalyzer.directory>
     <servicesDll.directory>${project.build.directory}/services</servicesDll.directory>
-    <omnisharp.distributions.directory>${project.build.directory}/omnisharp-distributions</omnisharp.distributions.directory>
   </properties>
 
   <dependencies>
@@ -169,6 +168,10 @@
   </dependencies>
 
   <build>
+    <!-- The ZIP packaging copies this JAR under plugin/ using the file name as-is. Binaries explodes the
+         published ZIP only when that entry is plugin/<zip file name>.jar, so the file name must match the
+         ZIP module artifact (sonarlint-omnisharp-plugin-zip). The installed JAR keeps this module's artifact id. -->
+    <finalName>sonarlint-omnisharp-plugin-zip-${project.version}</finalName>
     <resources>
       <resource>
         <directory>src/main/resources</directory>
@@ -252,68 +255,6 @@
                 </artifactItem>
               </artifactItems>
               <outputDirectory>${sonarAnalyzer.directory}</outputDirectory>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-      <plugin>
-        <groupId>com.googlecode.maven-download-plugin</groupId>
-        <artifactId>download-maven-plugin</artifactId>
-        <version>1.13.0</version>
-        <executions>
-          <execution>
-            <id>download-omnisharp-net6</id>
-            <phase>prepare-package</phase>
-            <goals>
-              <goal>wget</goal>
-            </goals>
-            <configuration>
-              <url>${omnisharp.binaries.baseUrl}/omnisharp-net6.0.zip</url>
-              <unpack>false</unpack>
-              <outputDirectory>${omnisharp.distributions.directory}</outputDirectory>
-            </configuration>
-          </execution>
-          <execution>
-            <id>download-omnisharp-mono</id>
-            <phase>prepare-package</phase>
-            <goals>
-              <goal>wget</goal>
-            </goals>
-            <configuration>
-              <url>${omnisharp.binaries.baseUrl}/omnisharp-mono.zip</url>
-              <unpack>false</unpack>
-              <outputDirectory>${omnisharp.distributions.directory}</outputDirectory>
-            </configuration>
-          </execution>
-          <execution>
-            <id>download-omnisharp-net472</id>
-            <phase>prepare-package</phase>
-            <goals>
-              <goal>wget</goal>
-            </goals>
-            <configuration>
-              <url>${omnisharp.binaries.baseUrl}/omnisharp-net472.zip</url>
-              <unpack>false</unpack>
-              <outputDirectory>${omnisharp.distributions.directory}</outputDirectory>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-assembly-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>plugin-zip</id>
-            <phase>package</phase>
-            <goals>
-              <goal>single</goal>
-            </goals>
-            <configuration>
-              <appendAssemblyId>false</appendAssemblyId>
-              <descriptors>
-                <descriptor>src/assembly/plugin-zip.xml</descriptor>
-              </descriptors>
             </configuration>
           </execution>
         </executions>

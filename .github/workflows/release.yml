@@ -25,5 +25,5 @@ jobs:
       publishToBinaries: false
       mavenCentralSync: true
       # The plugin ZIP carries the OmniSharp distributions and is published to binaries, not Maven Central
-      mavenCentralSyncExclude: ':sonarlint-omnisharp-plugin@zip'
+      mavenCentralSyncExclude: ':sonarlint-omnisharp-plugin-zip@zip'
       dryRun: ${{ inputs.dryRun }}
