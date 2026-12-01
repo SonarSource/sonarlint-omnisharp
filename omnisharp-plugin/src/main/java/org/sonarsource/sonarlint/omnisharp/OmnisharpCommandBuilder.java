@@ -20,12 +20,11 @@
 package org.sonarsource.sonarlint.omnisharp;
 
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
-import org.sonar.api.config.Configuration;
+import org.sonar.api.scanner.ResourceFetcher;
 import org.sonar.api.utils.System2;
 import org.sonarsource.api.sonarlint.SonarLintSide;
 import org.sonarsource.sonarlint.plugin.api.SonarLintRuntime;
@@ -36,13 +35,13 @@ public class OmnisharpCommandBuilder {
   private final System2 system2;
   private final SonarLintRuntime sonarLintRuntime;
   private final OmnisharpServicesExtractor servicesExtractor;
-  private final Configuration config;
+  private final ResourceFetcher resourceFetcher;
 
-  public OmnisharpCommandBuilder(System2 system2, OmnisharpServicesExtractor servicesExtractor, SonarLintRuntime sonarLintRuntime, Configuration config) {
+  public OmnisharpCommandBuilder(System2 system2, OmnisharpServicesExtractor servicesExtractor, SonarLintRuntime sonarLintRuntime, ResourceFetcher resourceFetcher) {
     this.system2 = system2;
     this.servicesExtractor = servicesExtractor;
     this.sonarLintRuntime = sonarLintRuntime;
-    this.config = config;
+    this.resourceFetcher = resourceFetcher;
   }
 
   public ProcessBuilder buildNet6(Path projectBaseDir, @Nullable Path dotnetCliPath, @Nullable Path msBuildPath, @Nullable Path solutionPath, boolean loadProjectsOnDemand) {
@@ -57,24 +56,21 @@ public class OmnisharpCommandBuilder {
         args.add("dotnet");
       }
     }
-    String omnisharpNet6Loc = getMandatoryConfig(CSharpPropertyDefinitions.getOmnisharpNet6Location());
-    args.add(Paths.get(omnisharpNet6Loc).resolve("OmniSharp.dll").toString());
+    args.add(distribution(OmnisharpPluginConstants.NET6_DISTRIBUTION).resolve("OmniSharp.dll").toString());
     return addNet6Arguments(projectBaseDir, msBuildPath, solutionPath, loadProjectsOnDemand, args);
   }
 
   public ProcessBuilder build(Path projectBaseDir, @Nullable Path monoPath, @Nullable Path msBuildPath, @Nullable Path solutionPath, boolean loadProjectsOnDemand) {
     List<String> args = new ArrayList<>();
     if (system2.isOsWindows()) {
-      String omnisharpWinLoc = getMandatoryConfig(CSharpPropertyDefinitions.getOmnisharpWinLocation());
-      args.add(Paths.get(omnisharpWinLoc).resolve("OmniSharp.exe").toString());
+      args.add(distribution(OmnisharpPluginConstants.NET472_DISTRIBUTION).resolve("OmniSharp.exe").toString());
     } else {
       if (monoPath != null) {
         args.add(monoPath.toString());
       } else {
         args.add("mono");
       }
-      String omnisharpMonoLoc = getMandatoryConfig(CSharpPropertyDefinitions.getOmnisharpMonoLocation());
-      args.add(Paths.get(omnisharpMonoLoc).resolve("OmniSharp.exe").toString());
+      args.add(distribution(OmnisharpPluginConstants.MONO_DISTRIBUTION).resolve("OmniSharp.exe").toString());
     }
     return addLegacyArguments(projectBaseDir, msBuildPath, solutionPath, loadProjectsOnDemand, args);
   }
@@ -135,8 +131,8 @@ public class OmnisharpCommandBuilder {
     return solutionPathStr;
   }
 
-  private String getMandatoryConfig(String propKey) {
-    return config.get(propKey).orElseThrow(() -> new IllegalStateException("Property '" + propKey + "' is required"));
+  private Path distribution(String resourcePath) {
+    return resourceFetcher.fetchAndExtract(OmnisharpPluginConstants.PLUGIN_KEY, resourcePath);
   }
 
 }

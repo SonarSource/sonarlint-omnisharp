@@ -40,7 +40,7 @@
 
   <properties>
     <gitRepositoryName>sonarlint-omnisharp</gitRepositoryName>
-    <artifactsToPublish>${project.groupId}:sonarlint-omnisharp-plugin:jar</artifactsToPublish>
+    <artifactsToPublish>${project.groupId}:sonarlint-omnisharp-plugin:zip</artifactsToPublish>
     <junit.version>5.14.4</junit.version>
     <sonarlint-plugin-api.version>11.10.1.86404</sonarlint-plugin-api.version>
     <!-- The following properties should match the pom.xml of sonar-dotnet for the given analyzer version -->

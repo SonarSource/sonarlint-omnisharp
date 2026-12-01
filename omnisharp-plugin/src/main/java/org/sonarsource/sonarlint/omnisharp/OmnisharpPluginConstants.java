@@ -19,7 +19,18 @@
  */
 package org.sonarsource.sonarlint.omnisharp;
 
-final class OmnisharpPluginConstants {
+public final class OmnisharpPluginConstants {
+
+  public static final String PLUGIN_KEY = "omnisharp";
+
+  /** Resource path of the .NET 6 OmniSharp distribution, relative to the plugin ZIP {@code resources/} directory. */
+  public static final String NET6_DISTRIBUTION = "omnisharp-net6.0.zip";
+
+  /** Resource path of the Mono OmniSharp distribution, relative to the plugin ZIP {@code resources/} directory. */
+  public static final String MONO_DISTRIBUTION = "omnisharp-mono.zip";
+
+  /** Resource path of the .NET Framework 4.7.2 OmniSharp distribution, relative to the plugin ZIP {@code resources/} directory. */
+  public static final String NET472_DISTRIBUTION = "omnisharp-net472.zip";
 
   static final String LANGUAGE_KEY = "cs";
   static final String RAZOR_EXTENSION = "razor";
