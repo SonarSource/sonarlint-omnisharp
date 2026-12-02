@@ -42,10 +42,12 @@ import org.sonar.api.batch.sensor.issue.Issue;
 import org.sonar.scanner.plugin.api.impl.config.MapSettings;
 import org.sonar.scanner.plugin.api.impl.utils.DefaultTempFolder;
 import org.sonar.api.rule.RuleKey;
+import org.sonar.api.scanner.ResourceFetcher;
 import org.sonar.api.utils.System2;
 import org.sonar.api.utils.Version;
 import org.sonarsource.sonarlint.omnisharp.CSharpPropertyDefinitions;
 import org.sonarsource.sonarlint.omnisharp.OmnisharpCommandBuilder;
+import org.sonarsource.sonarlint.omnisharp.OmnisharpPluginConstants;
 import org.sonarsource.sonarlint.omnisharp.OmnisharpFileListener;
 import org.sonarsource.sonarlint.omnisharp.OmnisharpSensor;
 import org.sonarsource.sonarlint.omnisharp.OmnisharpServerController;
@@ -87,16 +89,13 @@ final class OmnisharpAnalysisHarness implements AutoCloseable {
     settings = new MapSettings();
     // Locations that SonarLint resolves once and passes to the plugin for the whole session
     settings.setProperty(CSharpPropertyDefinitions.getAnalyzerPath(), ANALYZER_JAR.toString());
-    settings.setProperty(CSharpPropertyDefinitions.getOmnisharpMonoLocation(), OMNISHARP_MONO_DIR.toString());
-    settings.setProperty(CSharpPropertyDefinitions.getOmnisharpWinLocation(), OMNISHARP_WIN_DIR.toString());
-    settings.setProperty(CSharpPropertyDefinitions.getOmnisharpNet6Location(), OMNISHARP_NET6_DIR.toString());
 
     tempFolder = new DefaultTempFolder(workDir.toFile(), true);
     var config = settings.asConfig();
     var servicesExtractor = new OmnisharpServicesExtractor(tempFolder, config);
     var responseProcessor = new OmnisharpResponseProcessor();
     var endpoints = new OmnisharpEndpoints(responseProcessor);
-    var commandBuilder = new OmnisharpCommandBuilder(System2.INSTANCE, servicesExtractor, new ItSonarLintRuntime(), config);
+    var commandBuilder = new OmnisharpCommandBuilder(System2.INSTANCE, servicesExtractor, new ItSonarLintRuntime(), new ItResourceFetcher());
     serverController = new OmnisharpServerController(endpoints, responseProcessor, commandBuilder);
     sensor = new OmnisharpSensor(serverController, endpoints);
     fileListener = new OmnisharpFileListener(serverController, endpoints);
@@ -220,6 +219,32 @@ final class OmnisharpAnalysisHarness implements AutoCloseable {
         throw new IllegalStateException("Expected exactly one issue for rule " + ruleKey + " but got " + matching.size());
       }
       return matching.get(0).quickFixes();
+    }
+  }
+
+  /**
+   * The integration tests already unpack the distributions. This stands in for the runtime fetcher,
+   * which would download and extract the same archives from the plugin ZIP.
+   */
+  private static final class ItResourceFetcher implements ResourceFetcher {
+
+    @Override
+    public Path fetch(String pluginKey, String resourcePath) {
+      throw new UnsupportedOperationException("OmniSharp distributions are archives");
+    }
+
+    @Override
+    public Path fetchAndExtract(String pluginKey, String resourcePath) {
+      if (OmnisharpPluginConstants.NET6_DISTRIBUTION.equals(resourcePath)) {
+        return OMNISHARP_NET6_DIR;
+      }
+      if (OmnisharpPluginConstants.MONO_DISTRIBUTION.equals(resourcePath)) {
+        return OMNISHARP_MONO_DIR;
+      }
+      if (OmnisharpPluginConstants.NET472_DISTRIBUTION.equals(resourcePath)) {
+        return OMNISHARP_WIN_DIR;
+      }
+      throw new IllegalArgumentException("No OmniSharp distribution at " + resourcePath);
     }
   }
 

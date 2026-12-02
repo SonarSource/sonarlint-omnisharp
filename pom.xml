@@ -31,6 +31,7 @@
 
   <modules>
     <module>omnisharp-plugin</module>
+    <module>omnisharp-plugin-zip</module>
   </modules>
 
   <scm>
@@ -41,6 +42,8 @@
   <properties>
     <gitRepositoryName>sonarlint-omnisharp</gitRepositoryName>
     <artifactsToPublish>${project.groupId}:sonarlint-omnisharp-plugin:jar</artifactsToPublish>
+    <!-- 2.1 adds the sonar-plugin-zip packaging. Parent 88 still manages 2.0.0.3035. -->
+    <version.sonar-packaging.plugin>2.1.0.13092</version.sonar-packaging.plugin>
     <junit.version>5.14.4</junit.version>
     <sonarlint-plugin-api.version>11.10.1.86404</sonarlint-plugin-api.version>
     <!-- The following properties should match the pom.xml of sonar-dotnet for the given analyzer version -->

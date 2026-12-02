@@ -53,7 +53,6 @@ import org.sonar.api.batch.sensor.issue.NewMessageFormatting;
 import org.sonar.api.batch.sensor.issue.fix.NewInputFileEdit;
 import org.sonar.api.batch.sensor.issue.fix.NewQuickFix;
 import org.sonar.api.batch.sensor.issue.fix.NewTextEdit;
-import org.sonar.api.config.Configuration;
 import org.sonar.api.issue.impact.SoftwareQuality;
 import org.sonar.api.rule.RuleKey;
 import org.sonar.api.testfixtures.log.LogTesterJUnit5;
@@ -126,17 +125,10 @@ class OmnisharpSensorTests {
     assertThat(descriptor.name()).isEqualTo("OmniSharp");
     assertThat(descriptor.languages()).containsOnly(OmnisharpPluginConstants.LANGUAGE_KEY);
     assertThat(descriptor.ruleRepositories()).containsOnly(OmnisharpPluginConstants.REPOSITORY_KEY);
-
-    var configWithProp = mock(Configuration.class);
-    when(configWithProp.hasKey(CSharpPropertyDefinitions.getAnalyzerPath())).thenReturn(true);
-    when(configWithProp.hasKey(CSharpPropertyDefinitions.getOmnisharpMonoLocation())).thenReturn(true);
-    when(configWithProp.hasKey(CSharpPropertyDefinitions.getOmnisharpWinLocation())).thenReturn(true);
-    when(configWithProp.hasKey(CSharpPropertyDefinitions.getOmnisharpNet6Location())).thenReturn(true);
-
-    var configWithoutProp = mock(Configuration.class);
-
-    assertThat(descriptor.configurationPredicate()).accepts(configWithProp).rejects(configWithoutProp);
-
+    SensorContextTester configured = SensorContextTester.create(baseDir);
+    configured.settings().appendProperty(CSharpPropertyDefinitions.getAnalyzerPath(), OmnisharpTestUtils.ANALYZER_JAR.toString());
+    assertThat(descriptor.configurationPredicate().test(configured.config())).isTrue();
+    assertThat(descriptor.configurationPredicate().test(SensorContextTester.create(baseDir).config())).isFalse();
   }
 
   @Test
