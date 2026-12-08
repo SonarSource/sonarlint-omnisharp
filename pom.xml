@@ -11,7 +11,7 @@
 
   <groupId>org.sonarsource.sonarlint.omnisharp</groupId>
   <artifactId>sonarlint-omnisharp-parent</artifactId>
-  <version>1.51-SNAPSHOT</version>
+  <version>1.52-SNAPSHOT</version>
   <packaging>pom</packaging>
 
   <name>SonarOmnisharp Parent</name>
@@ -41,7 +41,7 @@
   <properties>
     <gitRepositoryName>sonarlint-omnisharp</gitRepositoryName>
     <artifactsToPublish>${project.groupId}:sonarlint-omnisharp-plugin-zip:zip</artifactsToPublish>
-    <junit.version>5.14.4</junit.version>
+    <junit.version>5.14.5</junit.version>
     <sonarlint-plugin-api.version>11.10.1.86404</sonarlint-plugin-api.version>
     <!-- The following properties should match the pom.xml of sonar-dotnet for the given analyzer version -->
     <sonar.analyzer.commons>2.38.0.15747</sonar.analyzer.commons>
