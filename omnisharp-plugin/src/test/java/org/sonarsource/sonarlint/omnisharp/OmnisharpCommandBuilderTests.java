@@ -24,8 +24,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.sonar.api.config.Configuration;
-import org.sonar.scanner.plugin.api.impl.config.MapSettings;
+import org.sonar.api.scanner.ResourceFetcher;
 import org.sonar.api.utils.System2;
 import org.sonarsource.sonarlint.plugin.api.SonarLintRuntime;
 
@@ -49,9 +48,9 @@ class OmnisharpCommandBuilderTests {
 
   private SonarLintRuntime sonarLintRuntime;
 
-  private MapSettings mapSettings;
-
   private System2 system2;
+
+  private ResourceFetcher resourceFetcher;
 
   @BeforeEach
   void prepare() {
@@ -59,12 +58,11 @@ class OmnisharpCommandBuilderTests {
     OmnisharpServicesExtractor extractor = mock(OmnisharpServicesExtractor.class);
     when(extractor.getOmnisharpServicesDllPath()).thenReturn(omnisharpDllServicesPath);
     sonarLintRuntime = mock(SonarLintRuntime.class);
-    mapSettings = new MapSettings();
-    mapSettings.appendProperty("sonar.cs.internal.omnisharpNet6Location", omnisharpNet6Location.toString());
-    mapSettings.appendProperty("sonar.cs.internal.omnisharpMonoLocation", omnisharpMonoLocation.toString());
-    mapSettings.appendProperty("sonar.cs.internal.omnisharpWinLocation", omnisharpWinLocation.toString());
-    Configuration config = mapSettings.asConfig();
-    underTest = new OmnisharpCommandBuilder(system2, extractor, sonarLintRuntime, config);
+    resourceFetcher = mock(ResourceFetcher.class);
+    when(resourceFetcher.fetchAndExtract(OmnisharpPluginConstants.PLUGIN_KEY, OmnisharpPluginConstants.NET6_DISTRIBUTION)).thenReturn(omnisharpNet6Location);
+    when(resourceFetcher.fetchAndExtract(OmnisharpPluginConstants.PLUGIN_KEY, OmnisharpPluginConstants.MONO_DISTRIBUTION)).thenReturn(omnisharpMonoLocation);
+    when(resourceFetcher.fetchAndExtract(OmnisharpPluginConstants.PLUGIN_KEY, OmnisharpPluginConstants.NET472_DISTRIBUTION)).thenReturn(omnisharpWinLocation);
+    underTest = new OmnisharpCommandBuilder(system2, extractor, sonarLintRuntime, resourceFetcher);
   }
 
   @Test
@@ -247,10 +245,11 @@ class OmnisharpCommandBuilderTests {
   }
 
   @Test
-  void buildCommand_fail_if_missing_omnisharp_dir(@TempDir Path projectBaseDir) {
-    mapSettings.removeProperty("sonar.cs.internal.omnisharpNet6Location");
+  void buildCommand_fail_if_distribution_cannot_be_fetched(@TempDir Path projectBaseDir) {
+    when(resourceFetcher.fetchAndExtract(OmnisharpPluginConstants.PLUGIN_KEY, OmnisharpPluginConstants.NET6_DISTRIBUTION))
+      .thenThrow(new IllegalArgumentException("missing"));
 
-    assertThrows(IllegalStateException.class, () -> underTest.buildNet6(projectBaseDir, null, null, null, false));
+    assertThrows(IllegalArgumentException.class, () -> underTest.buildNet6(projectBaseDir, null, null, null, false));
   }
 
   @Test

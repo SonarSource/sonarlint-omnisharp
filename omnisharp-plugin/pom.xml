@@ -168,6 +168,10 @@
   </dependencies>
 
   <build>
+    <!-- The ZIP packaging copies this JAR under plugin/ using the file name as-is. Binaries explodes the
+         published ZIP only when that entry is plugin/<zip file name>.jar, so the file name must match the
+         ZIP module artifact (sonarlint-omnisharp-plugin-zip). The installed JAR keeps this module's artifact id. -->
+    <finalName>sonarlint-omnisharp-plugin-zip-${project.version}</finalName>
     <resources>
       <resource>
         <directory>src/main/resources</directory>
@@ -198,7 +202,7 @@
           <pluginClass>org.sonarsource.sonarlint.omnisharp.OmnisharpPlugin</pluginClass>
           <skipDependenciesPackaging>true</skipDependenciesPackaging>
           <sonarLintSupported>true</sonarLintSupported>
-          <pluginApiMinVersion>9.13</pluginApiMinVersion> <!-- set 9.13 as runtime minimal API version, to be able to use the quickfix API -->
+          <pluginApiMinVersion>14.2</pluginApiMinVersion> <!-- ResourceFetcher, used to load the OmniSharp distribution -->
         </configuration>
       </plugin>
       <plugin>
