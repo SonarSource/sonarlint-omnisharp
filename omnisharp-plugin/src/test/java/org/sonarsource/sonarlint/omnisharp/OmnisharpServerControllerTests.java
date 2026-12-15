@@ -169,7 +169,7 @@ class OmnisharpServerControllerTests {
   void automaticallyRestartIfDifferentSolutionDir() throws Exception {
     automaticallyRestartIfDifferentConfig(
       this::lazyStart,
-      () -> underTest.lazyStart(anotherSolutionDir, OmnisharpTestUtils.ANALYZER_JAR, false, false, null, null, null, null, 1, 1),
+      () -> underTest.lazyStart(anotherSolutionDir, false, false, null, null, null, null, 1, 1),
       "Using a different project basedir, OmniSharp has to be restarted");
   }
 
@@ -177,7 +177,7 @@ class OmnisharpServerControllerTests {
   void automaticallyRestartIfDifferentDotnetCliPath(@TempDir Path dotnetCliPath) throws Exception {
     automaticallyRestartIfDifferentConfig(
       this::lazyStart,
-      () -> underTest.lazyStart(solutionDir, OmnisharpTestUtils.ANALYZER_JAR, false, false, dotnetCliPath, null, null, null, 1, 1),
+      () -> underTest.lazyStart(solutionDir, false, false, dotnetCliPath, null, null, null, 1, 1),
       "Using a different dotnet CLI path, OmniSharp has to be restarted");
   }
 
@@ -185,7 +185,7 @@ class OmnisharpServerControllerTests {
   void automaticallyRestartIfDifferentMonoPath(@TempDir Path monoPath) throws Exception {
     automaticallyRestartIfDifferentConfig(
       this::lazyStart,
-      () -> underTest.lazyStart(solutionDir, OmnisharpTestUtils.ANALYZER_JAR, false, false, null, monoPath, null, null, 1, 1),
+      () -> underTest.lazyStart(solutionDir, false, false, null, monoPath, null, null, 1, 1),
       "Using a different Mono location, OmniSharp has to be restarted");
   }
 
@@ -193,7 +193,7 @@ class OmnisharpServerControllerTests {
   void automaticallyRestartIfDifferentMSBuildPath(@TempDir Path msBuildPath) throws Exception {
     automaticallyRestartIfDifferentConfig(
       this::lazyStart,
-      () -> underTest.lazyStart(solutionDir, OmnisharpTestUtils.ANALYZER_JAR, false, false, null, null, msBuildPath, null, 1, 1),
+      () -> underTest.lazyStart(solutionDir, false, false, null, null, msBuildPath, null, 1, 1),
       "Using a different MSBuild path, OmniSharp has to be restarted");
   }
 
@@ -201,7 +201,7 @@ class OmnisharpServerControllerTests {
   void automaticallyRestartIfDifferentSolutionPath(@TempDir Path solutionPath) throws Exception {
     automaticallyRestartIfDifferentConfig(
       this::lazyStart,
-      () -> underTest.lazyStart(solutionDir, OmnisharpTestUtils.ANALYZER_JAR, false, false, null, null, null, solutionPath, 1, 1),
+      () -> underTest.lazyStart(solutionDir, false, false, null, null, null, solutionPath, 1, 1),
       "Using a different solution path, OmniSharp has to be restarted");
   }
 
@@ -209,7 +209,7 @@ class OmnisharpServerControllerTests {
   void automaticallyRestartIfDifferentOmnisharpFlavor() throws Exception {
     automaticallyRestartIfDifferentConfig(
       this::lazyStart,
-      () -> underTest.lazyStart(solutionDir, OmnisharpTestUtils.ANALYZER_JAR, true, false, null, null, null, null, 1, 1),
+      () -> underTest.lazyStart(solutionDir, true, false, null, null, null, null, 1, 1),
       "Using a different flavor of OmniSharp, OmniSharp has to be restarted");
   }
 
@@ -217,7 +217,7 @@ class OmnisharpServerControllerTests {
   void automaticallyRestartIfDifferentLoadOnDemand() throws Exception {
     automaticallyRestartIfDifferentConfig(
       this::lazyStart,
-      () -> underTest.lazyStart(solutionDir, OmnisharpTestUtils.ANALYZER_JAR, false, true, null, null, null, null, 1, 1),
+      () -> underTest.lazyStart(solutionDir, false, true, null, null, null, null, 1, 1),
       "Using a different load projects on demand setting, OmniSharp has to be restarted");
   }
 
@@ -319,7 +319,7 @@ class OmnisharpServerControllerTests {
     mockOmnisharpRun(emulateStartEvent() + waitForKeyPress());
     pressKeyWhenEndpointCallStopServer();
 
-    underTest.lazyStart(solutionDir, OmnisharpTestUtils.ANALYZER_JAR, false, true, null, null, null, null, 1, 9999);
+    underTest.lazyStart(solutionDir, false, true, null, null, null, null, 1, 9999);
 
     assertThat(underTest.isOmnisharpStarted()).isTrue();
 
@@ -374,7 +374,7 @@ class OmnisharpServerControllerTests {
     mockOmnisharpRun(emulateStartEvent() + waitForKeyPress());
     pressKeyWhenEndpointCallStopServer();
 
-    underTest.lazyStart(solutionDir, OmnisharpTestUtils.ANALYZER_JAR, false, false, null, null, null, null, 1, 9999);
+    underTest.lazyStart(solutionDir, false, false, null, null, null, null, 1, 9999);
 
     WaitForReady t = new WaitForReady();
     t.start();
@@ -415,7 +415,7 @@ class OmnisharpServerControllerTests {
   }
 
   private void lazyStart() throws InterruptedException {
-    underTest.lazyStart(solutionDir, OmnisharpTestUtils.ANALYZER_JAR, false, false, null, null, null, null, 1, 1);
+    underTest.lazyStart(solutionDir, false, false, null, null, null, null, 1, 1);
   }
 
   private void mockOmnisharpRun(String script) throws IOException {
