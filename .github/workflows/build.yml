@@ -190,6 +190,14 @@ jobs:
           common-mvn-flags: -Dmaven.install.skip=true -Dsonar.skip=true -Dcyclonedx.skip=false
           artifactory-reader-role: private-reader
 
+      - name: Download OmniSharp for the ITs
+        # The ITs run on their own (-f its/pom.xml), so the reactor does not build the module that downloads the distributions
+        env:
+          ARTIFACTORY_PASSWORD: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
+          ARTIFACTORY_ACCESS_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
+        run: |
+          mvn -B -f omnisharp-distributions/pom.xml generate-resources
+
       - name: Run QA tests
         env:
           ARTIFACTORY_PASSWORD: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
@@ -231,6 +239,15 @@ jobs:
         with:
           common-mvn-flags: -Dmaven.install.skip=true -Dsonar.skip=true -Dcyclonedx.skip=false -Dmaven.deploy.skip=true
           artifactory-reader-role: private-reader
+
+      - name: Download OmniSharp for the ITs
+        shell: bash
+        # The ITs run on their own (-f its/pom.xml), so the reactor does not build the module that downloads the distributions
+        env:
+          ARTIFACTORY_PASSWORD: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
+          ARTIFACTORY_ACCESS_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).ARTIFACTORY_ACCESS_TOKEN }}
+        run: |
+          mvn -B -f omnisharp-distributions/pom.xml generate-resources
 
       - name: Run QA tests
         shell: bash
