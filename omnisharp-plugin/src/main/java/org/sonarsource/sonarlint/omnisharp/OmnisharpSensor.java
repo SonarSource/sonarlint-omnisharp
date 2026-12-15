@@ -79,8 +79,6 @@ public class OmnisharpSensor implements Sensor {
       return;
     }
     try {
-      Path analyzerPluginPath = context.config().get(CSharpPropertyDefinitions.getAnalyzerPath()).map(Paths::get)
-        .orElseThrow(() -> new IllegalStateException("The property " + CSharpPropertyDefinitions.getAnalyzerPath() + " is required to find the C# analyzer"));
       Path dotnetCliExePath = context.config().get(CSharpPropertyDefinitions.getDotnetCliExeLocation()).map(Paths::get).orElse(null);
       Path monoExePath = context.config().get(CSharpPropertyDefinitions.getMonoExeLocation()).map(Paths::get).orElse(null);
       Path msBuildPath = context.config().get(CSharpPropertyDefinitions.getMSBuildPath()).map(Paths::get).orElse(null);
@@ -89,7 +87,7 @@ public class OmnisharpSensor implements Sensor {
       boolean loadProjectsOnDemand = context.config().getBoolean(CSharpPropertyDefinitions.getLoadProjectsOnDemand()).orElse(false);
       int startupTimeOutSec = context.config().getInt(CSharpPropertyDefinitions.getStartupTimeout()).orElse(60);
       int loadProjectsTimeOutSec = context.config().getInt(CSharpPropertyDefinitions.getLoadProjectsTimeout()).orElse(60);
-      server.lazyStart(context.fileSystem().baseDir().toPath(), analyzerPluginPath, useNet6, loadProjectsOnDemand, dotnetCliExePath, monoExePath, msBuildPath, solutionPath,
+      server.lazyStart(context.fileSystem().baseDir().toPath(), useNet6, loadProjectsOnDemand, dotnetCliExePath, monoExePath, msBuildPath, solutionPath,
         startupTimeOutSec, loadProjectsTimeOutSec);
     } catch (InterruptedException e) {
       LOG.warn("Interrupted", e);
