@@ -198,7 +198,7 @@
           <pluginClass>org.sonarsource.sonarlint.omnisharp.OmnisharpPlugin</pluginClass>
           <skipDependenciesPackaging>true</skipDependenciesPackaging>
           <sonarLintSupported>true</sonarLintSupported>
-          <pluginApiMinVersion>9.13</pluginApiMinVersion> <!-- set 9.13 as runtime minimal API version, to be able to use the quickfix API -->
+          <pluginApiMinVersion>14.2</pluginApiMinVersion> <!-- ResourceFetcher, used to load the OmniSharp distribution -->
         </configuration>
       </plugin>
       <plugin>

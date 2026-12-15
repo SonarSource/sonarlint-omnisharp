@@ -30,7 +30,10 @@
   </licenses>
 
   <modules>
+    <!-- First: the ITs and the plugin ZIP read what it downloads. -->
+    <module>omnisharp-distributions</module>
     <module>omnisharp-plugin</module>
+    <module>omnisharp-plugin-zip</module>
   </modules>
 
   <scm>
@@ -41,6 +44,8 @@
   <properties>
     <gitRepositoryName>sonarlint-omnisharp</gitRepositoryName>
     <artifactsToPublish>${project.groupId}:sonarlint-omnisharp-plugin:jar</artifactsToPublish>
+    <!-- 2.1 adds the sonar-plugin-zip packaging, 2.1.1 names the JAR inside the ZIP after the ZIP module. Parent 88 still manages 2.0.0.3035. -->
+    <version.sonar-packaging.plugin>2.1.1.13105</version.sonar-packaging.plugin>
     <junit.version>5.14.5</junit.version>
     <sonarlint-plugin-api.version>11.10.1.86404</sonarlint-plugin-api.version>
     <!-- The following properties should match the pom.xml of sonar-dotnet for the given analyzer version -->
@@ -109,33 +114,6 @@
       <modules>
         <module>its</module>
       </modules>
-    </profile>
-
-    <profile>
-      <id>download-omnisharp-for-building</id>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>com.googlecode.maven-download-plugin</groupId>
-            <artifactId>download-maven-plugin</artifactId>
-            <version>1.13.0</version>
-            <executions>
-              <execution>
-                <id>download-omnisharp-windows</id>
-                <phase>generate-resources</phase>
-                <goals>
-                  <goal>wget</goal>
-                </goals>
-                <configuration>
-                  <url>${omnisharp.binaries.baseUrl}/omnisharp-net472.zip</url>
-                  <unpack>true</unpack>
-                  <outputDirectory>${project.build.directory}/../omnisharp-dotnet/.omnisharp/${omnisharp.version}</outputDirectory>
-                </configuration>
-              </execution>
-            </executions>
-          </plugin>
-        </plugins>
-      </build>
     </profile>
   </profiles>
 

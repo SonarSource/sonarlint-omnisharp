@@ -98,6 +98,14 @@
       <artifactId>commons-io</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- Not packaged: makes the reactor build omnisharp-distributions first, even for a partial build (-pl ... -am or -T). -->
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>sonarlint-omnisharp-distributions</artifactId>
+      <version>${project.version}</version>
+      <type>pom</type>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -122,49 +130,6 @@
       </plugins>
     </pluginManagement>
     <plugins>
-      <plugin>
-        <groupId>com.googlecode.maven-download-plugin</groupId>
-        <artifactId>download-maven-plugin</artifactId>
-        <version>1.13.0</version>
-        <executions>
-          <execution>
-            <id>download-omnisharp-win</id>
-            <phase>generate-test-resources</phase>
-            <goals>
-              <goal>wget</goal>
-            </goals>
-            <configuration>
-              <url>${omnisharp.binaries.baseUrl}/omnisharp-net472.zip</url>
-              <unpack>true</unpack>
-              <outputDirectory>${project.build.directory}/omnisharp-win</outputDirectory>
-            </configuration>
-          </execution>
-          <execution>
-            <id>download-omnisharp-mono</id>
-            <phase>generate-test-resources</phase>
-            <goals>
-              <goal>wget</goal>
-            </goals>
-            <configuration>
-              <url>${omnisharp.binaries.baseUrl}/omnisharp-mono.zip</url>
-              <unpack>true</unpack>
-              <outputDirectory>${project.build.directory}/omnisharp-mono</outputDirectory>
-            </configuration>
-          </execution>
-          <execution>
-            <id>download-omnisharp-net6</id>
-            <phase>generate-test-resources</phase>
-            <goals>
-              <goal>wget</goal>
-            </goals>
-            <configuration>
-              <url>${omnisharp.binaries.baseUrl}/omnisharp-net6.0.zip</url>
-              <unpack>true</unpack>
-              <outputDirectory>${project.build.directory}/omnisharp-net6</outputDirectory>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-dependency-plugin</artifactId>

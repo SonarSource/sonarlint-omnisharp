@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.sonarsource.sonarlint.omnisharp</groupId>
+    <artifactId>sonarlint-omnisharp-parent</artifactId>
+    <version>1.52-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>sonarlint-omnisharp-plugin-zip</artifactId>
+  <packaging>sonar-plugin-zip</packaging>
+
+  <name>SonarOmnisharp ZIP</name>
+  <description>ZIP plugin packaging the OmniSharp distributions next to the plugin JAR</description>
+
+  <properties>
+    <!-- Content of this directory, downloaded by the omnisharp-distributions module, is copied under resources/ in the ZIP. -->
+    <sonar.resourcesDirectory>${project.basedir}/../omnisharp-distributions/target/omnisharp-distributions</sonar.resourcesDirectory>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>sonarlint-omnisharp-plugin</artifactId>
+      <version>${project.version}</version>
+      <type>sonar-plugin</type>
+    </dependency>
+    <!-- Not packaged: makes the reactor build omnisharp-distributions first, even for a partial build (-pl ... -am or -T). -->
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>sonarlint-omnisharp-distributions</artifactId>
+      <version>${project.version}</version>
+      <type>pom</type>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+</project>

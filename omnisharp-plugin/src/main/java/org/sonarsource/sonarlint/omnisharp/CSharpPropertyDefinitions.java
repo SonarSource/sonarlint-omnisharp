@@ -37,18 +37,6 @@ public class CSharpPropertyDefinitions {
   public List<PropertyDefinition> create() {
     List<PropertyDefinition> result = new ArrayList<>();
     result.add(
-      PropertyDefinition.builder(getOmnisharpMonoLocation())
-        .hidden()
-        .build());
-    result.add(
-      PropertyDefinition.builder(getOmnisharpWinLocation())
-        .hidden()
-        .build());
-    result.add(
-      PropertyDefinition.builder(getOmnisharpNet6Location())
-        .hidden()
-        .build());
-    result.add(
       PropertyDefinition.builder(getDotnetCliExeLocation())
         .hidden()
         .build());
@@ -106,18 +94,6 @@ public class CSharpPropertyDefinitions {
 
   public static String getFileSuffixProperty() {
     return PROP_PREFIX + LANGUAGE_KEY + ".file.suffixes";
-  }
-
-  public static String getOmnisharpMonoLocation() {
-    return PROP_PREFIX + LANGUAGE_KEY + ".internal.omnisharpMonoLocation";
-  }
-
-  public static String getOmnisharpWinLocation() {
-    return PROP_PREFIX + LANGUAGE_KEY + ".internal.omnisharpWinLocation";
-  }
-
-  public static String getOmnisharpNet6Location() {
-    return PROP_PREFIX + LANGUAGE_KEY + ".internal.omnisharpNet6Location";
   }
 
   public static String getDotnetCliExeLocation() {

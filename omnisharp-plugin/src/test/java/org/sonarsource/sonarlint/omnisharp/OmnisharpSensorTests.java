@@ -53,7 +53,6 @@ import org.sonar.api.batch.sensor.issue.NewMessageFormatting;
 import org.sonar.api.batch.sensor.issue.fix.NewInputFileEdit;
 import org.sonar.api.batch.sensor.issue.fix.NewQuickFix;
 import org.sonar.api.batch.sensor.issue.fix.NewTextEdit;
-import org.sonar.api.config.Configuration;
 import org.sonar.api.issue.impact.SoftwareQuality;
 import org.sonar.api.rule.RuleKey;
 import org.sonar.api.testfixtures.log.LogTesterJUnit5;
@@ -66,6 +65,7 @@ import org.sonarsource.sonarlint.omnisharp.protocol.QuickFix;
 import org.sonarsource.sonarlint.omnisharp.protocol.QuickFixEdit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -126,17 +126,10 @@ class OmnisharpSensorTests {
     assertThat(descriptor.name()).isEqualTo("OmniSharp");
     assertThat(descriptor.languages()).containsOnly(OmnisharpPluginConstants.LANGUAGE_KEY);
     assertThat(descriptor.ruleRepositories()).containsOnly(OmnisharpPluginConstants.REPOSITORY_KEY);
-
-    var configWithProp = mock(Configuration.class);
-    when(configWithProp.hasKey(CSharpPropertyDefinitions.getAnalyzerPath())).thenReturn(true);
-    when(configWithProp.hasKey(CSharpPropertyDefinitions.getOmnisharpMonoLocation())).thenReturn(true);
-    when(configWithProp.hasKey(CSharpPropertyDefinitions.getOmnisharpWinLocation())).thenReturn(true);
-    when(configWithProp.hasKey(CSharpPropertyDefinitions.getOmnisharpNet6Location())).thenReturn(true);
-
-    var configWithoutProp = mock(Configuration.class);
-
-    assertThat(descriptor.configurationPredicate()).accepts(configWithProp).rejects(configWithoutProp);
-
+    SensorContextTester configured = SensorContextTester.create(baseDir);
+    configured.settings().appendProperty(CSharpPropertyDefinitions.getAnalyzerPath(), OmnisharpTestUtils.ANALYZER_JAR.toString());
+    assertThat(descriptor.configurationPredicate().test(configured.config())).isTrue();
+    assertThat(descriptor.configurationPredicate().test(SensorContextTester.create(baseDir).config())).isFalse();
   }
 
   @Test
@@ -172,6 +165,24 @@ class OmnisharpSensorTests {
     verify(mockProtocol).config(argThat(json -> json.toString().equals("{\"activeRules\":[]}")));
     verify(mockProtocol).codeCheck(eq(filePath.toFile()), any());
     verifyNoMoreInteractions(mockProtocol);
+  }
+
+  @Test
+  void failWithAClearMessageWhenTheAnalyzerPathIsMissing() throws Exception {
+    SensorContextTester sensorContext = SensorContextTester.create(baseDir);
+    Files.write(baseDir.resolve("Foo.cs"), "Console.WriteLine(\"Hello World!\");".getBytes(StandardCharsets.UTF_8));
+    InputFile file = TestInputFileBuilder.create("", "Foo.cs")
+      .setModuleBaseDir(baseDir)
+      .setLanguage(OmnisharpPluginConstants.LANGUAGE_KEY)
+      .setCharset(StandardCharsets.UTF_8)
+      .build();
+    sensorContext.fileSystem().add(file);
+
+    assertThatThrownBy(() -> underTest.execute(sensorContext))
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessage("Unable to start OmniSharp")
+      .hasRootCauseMessage("The property " + CSharpPropertyDefinitions.getAnalyzerPath() + " is required to find the C# analyzer");
+    verifyNoInteractions(mockServer, mockProtocol);
   }
 
   @Test

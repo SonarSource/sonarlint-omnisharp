@@ -65,9 +65,9 @@ public class OmnisharpServicesExtractor {
 
   private void unzipAnalyzerPlugin() {
     var pluginUnzipDir = tempFolder.newDir("pluginZip");
-    var analyzerPluginPath = configuration.get(CSharpPropertyDefinitions.getAnalyzerPath()).orElse(null);
+    var analyzerPluginPath = configuration.get(CSharpPropertyDefinitions.getAnalyzerPath())
+      .orElseThrow(() -> new IllegalStateException("The property " + CSharpPropertyDefinitions.getAnalyzerPath() + " is required to find the C# analyzer"));
     try (InputStream analyzerPlugin = new FileInputStream(analyzerPluginPath)) {
-      requireNonNull(analyzerPlugin, "Plugin jar not found");
       ZipUtils.unzip(analyzerPlugin, pluginUnzipDir, ze -> ze.getName().endsWith(".zip"));
       analyzerZipPath = Stream.of(new File(pluginUnzipDir, "static").listFiles((dir, name) -> name.endsWith(".zip")))
         .findFirst()

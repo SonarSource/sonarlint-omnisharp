@@ -69,9 +69,7 @@ public class OmnisharpSensor implements Sensor {
       .name("OmniSharp")
       .onlyOnLanguage(OmnisharpPluginConstants.LANGUAGE_KEY)
       .createIssuesForRuleRepositories(OmnisharpPluginConstants.REPOSITORY_KEY)
-      .onlyWhenConfiguration(c -> c.hasKey(CSharpPropertyDefinitions.getOmnisharpMonoLocation())
-        || c.hasKey(CSharpPropertyDefinitions.getOmnisharpWinLocation())
-        || c.hasKey(CSharpPropertyDefinitions.getOmnisharpNet6Location()));
+      .onlyWhenConfiguration(c -> c.hasKey(CSharpPropertyDefinitions.getAnalyzerPath()));
   }
 
   @Override
@@ -81,7 +79,8 @@ public class OmnisharpSensor implements Sensor {
       return;
     }
     try {
-      Path analyzerPluginPath = context.config().get(CSharpPropertyDefinitions.getAnalyzerPath()).map(Paths::get).orElse(null);
+      Path analyzerPluginPath = context.config().get(CSharpPropertyDefinitions.getAnalyzerPath()).map(Paths::get)
+        .orElseThrow(() -> new IllegalStateException("The property " + CSharpPropertyDefinitions.getAnalyzerPath() + " is required to find the C# analyzer"));
       Path dotnetCliExePath = context.config().get(CSharpPropertyDefinitions.getDotnetCliExeLocation()).map(Paths::get).orElse(null);
       Path monoExePath = context.config().get(CSharpPropertyDefinitions.getMonoExeLocation()).map(Paths::get).orElse(null);
       Path msBuildPath = context.config().get(CSharpPropertyDefinitions.getMSBuildPath()).map(Paths::get).orElse(null);
