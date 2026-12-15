@@ -75,9 +75,9 @@ final class OmnisharpAnalysisHarness implements AutoCloseable {
   private static final String LANGUAGE_KEY = "cs";
 
   private static final Path ANALYZER_JAR = Paths.get("target/analyzer/sonarcsharp.jar").toAbsolutePath();
-  private static final Path OMNISHARP_MONO_DIR = Paths.get("target/omnisharp-mono").toAbsolutePath();
-  private static final Path OMNISHARP_WIN_DIR = Paths.get("target/omnisharp-win").toAbsolutePath();
-  private static final Path OMNISHARP_NET6_DIR = Paths.get("target/omnisharp-net6").toAbsolutePath();
+  private static final Path OMNISHARP_MONO_DIR = Paths.get("../omnisharp-distributions/target/omnisharp-mono").toAbsolutePath();
+  private static final Path OMNISHARP_WIN_DIR = Paths.get("../omnisharp-distributions/target/omnisharp-win").toAbsolutePath();
+  private static final Path OMNISHARP_NET6_DIR = Paths.get("../omnisharp-distributions/target/omnisharp-net6").toAbsolutePath();
 
   private final MapSettings settings;
   private final DefaultTempFolder tempFolder;

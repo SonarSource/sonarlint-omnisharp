@@ -34,6 +34,7 @@ import org.sonar.scanner.plugin.api.impl.utils.DefaultTempFolder;
 import org.sonar.api.testfixtures.log.LogTesterJUnit5;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class OmnisharpServicesExtractorTests {
 
@@ -63,6 +64,15 @@ class OmnisharpServicesExtractorTests {
       .extracting(File::getName)
       .containsExactly("SonarAnalyzer.CSharp.dll");
     assertThat(underTest.getOmnisharpServicesDllPath()).endsWith(Paths.get("SonarLint.OmniSharp.DotNet.Services.dll"));
+  }
+
+  @Test
+  void failWithAClearMessageWhenTheAnalyzerPathIsMissing(@TempDir Path tmpDir) {
+    var withoutPath = new OmnisharpServicesExtractor(new DefaultTempFolder(tmpDir.resolve("other").toFile()), new MapSettings().asConfig());
+
+    assertThatThrownBy(withoutPath::getOmnisharpServicesDllPath)
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessage("The property " + CSharpPropertyDefinitions.getAnalyzerPath() + " is required to find the C# analyzer");
   }
 
 }

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.sonarsource.sonarlint.omnisharp</groupId>
+    <artifactId>sonarlint-omnisharp-parent</artifactId>
+    <version>1.52-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>sonarlint-omnisharp-distributions</artifactId>
+  <packaging>pom</packaging>
+
+  <name>SonarOmnisharp distributions</name>
+  <description>Downloads the OmniSharp distributions once for the build, the ITs and the ZIP plugin. It does not depend on the plugin JAR.</description>
+
+  <properties>
+    <!-- The ZIP files, copied under resources/ in the plugin ZIP. The unpacked distributions are next to it, for the ITs. -->
+    <omnisharp.distributions.directory>${project.build.directory}/omnisharp-distributions</omnisharp.distributions.directory>
+  </properties>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>com.googlecode.maven-download-plugin</groupId>
+        <artifactId>download-maven-plugin</artifactId>
+        <version>1.13.0</version>
+        <!-- Each file is downloaded once: the plugin serves the unpacked copy from its local cache. -->
+        <executions>
+          <execution>
+            <id>download-omnisharp-net6.0</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>wget</goal>
+            </goals>
+            <configuration>
+              <url>${omnisharp.binaries.baseUrl}/omnisharp-net6.0.zip</url>
+              <unpack>false</unpack>
+              <outputDirectory>${omnisharp.distributions.directory}</outputDirectory>
+            </configuration>
+          </execution>
+          <execution>
+            <id>unpack-omnisharp-net6.0</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>wget</goal>
+            </goals>
+            <configuration>
+              <url>${omnisharp.binaries.baseUrl}/omnisharp-net6.0.zip</url>
+              <unpack>true</unpack>
+              <outputDirectory>${project.build.directory}/omnisharp-net6</outputDirectory>
+            </configuration>
+          </execution>
+          <execution>
+            <id>download-omnisharp-mono</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>wget</goal>
+            </goals>
+            <configuration>
+              <url>${omnisharp.binaries.baseUrl}/omnisharp-mono.zip</url>
+              <unpack>false</unpack>
+              <outputDirectory>${omnisharp.distributions.directory}</outputDirectory>
+            </configuration>
+          </execution>
+          <execution>
+            <id>unpack-omnisharp-mono</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>wget</goal>
+            </goals>
+            <configuration>
+              <url>${omnisharp.binaries.baseUrl}/omnisharp-mono.zip</url>
+              <unpack>true</unpack>
+              <outputDirectory>${project.build.directory}/omnisharp-mono</outputDirectory>
+            </configuration>
+          </execution>
+          <execution>
+            <id>download-omnisharp-net472</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>wget</goal>
+            </goals>
+            <configuration>
+              <url>${omnisharp.binaries.baseUrl}/omnisharp-net472.zip</url>
+              <unpack>false</unpack>
+              <outputDirectory>${omnisharp.distributions.directory}</outputDirectory>
+            </configuration>
+          </execution>
+          <execution>
+            <id>unpack-omnisharp-net472</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>wget</goal>
+            </goals>
+            <configuration>
+              <url>${omnisharp.binaries.baseUrl}/omnisharp-net472.zip</url>
+              <unpack>true</unpack>
+              <outputDirectory>${project.build.directory}/omnisharp-win</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- The .NET build needs the Windows distribution in the sources, run with: mvn generate-resources -pl omnisharp-distributions -Pdownload-omnisharp-for-building -->
+    <profile>
+      <id>download-omnisharp-for-building</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>com.googlecode.maven-download-plugin</groupId>
+            <artifactId>download-maven-plugin</artifactId>
+            <version>1.13.0</version>
+            <executions>
+              <execution>
+                <id>download-omnisharp-for-dotnet</id>
+                <phase>generate-resources</phase>
+                <goals>
+                  <goal>wget</goal>
+                </goals>
+                <configuration>
+                  <url>${omnisharp.binaries.baseUrl}/omnisharp-net472.zip</url>
+                  <unpack>true</unpack>
+                  <outputDirectory>${project.basedir}/../omnisharp-dotnet/.omnisharp/${omnisharp.version}</outputDirectory>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+
+</project>

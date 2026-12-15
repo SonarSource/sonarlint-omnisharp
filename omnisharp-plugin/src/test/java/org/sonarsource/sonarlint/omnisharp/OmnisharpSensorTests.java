@@ -65,6 +65,7 @@ import org.sonarsource.sonarlint.omnisharp.protocol.QuickFix;
 import org.sonarsource.sonarlint.omnisharp.protocol.QuickFixEdit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -164,6 +165,24 @@ class OmnisharpSensorTests {
     verify(mockProtocol).config(argThat(json -> json.toString().equals("{\"activeRules\":[]}")));
     verify(mockProtocol).codeCheck(eq(filePath.toFile()), any());
     verifyNoMoreInteractions(mockProtocol);
+  }
+
+  @Test
+  void failWithAClearMessageWhenTheAnalyzerPathIsMissing() throws Exception {
+    SensorContextTester sensorContext = SensorContextTester.create(baseDir);
+    Files.write(baseDir.resolve("Foo.cs"), "Console.WriteLine(\"Hello World!\");".getBytes(StandardCharsets.UTF_8));
+    InputFile file = TestInputFileBuilder.create("", "Foo.cs")
+      .setModuleBaseDir(baseDir)
+      .setLanguage(OmnisharpPluginConstants.LANGUAGE_KEY)
+      .setCharset(StandardCharsets.UTF_8)
+      .build();
+    sensorContext.fileSystem().add(file);
+
+    assertThatThrownBy(() -> underTest.execute(sensorContext))
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessage("Unable to start OmniSharp")
+      .hasRootCauseMessage("The property " + CSharpPropertyDefinitions.getAnalyzerPath() + " is required to find the C# analyzer");
+    verifyNoInteractions(mockServer, mockProtocol);
   }
 
   @Test

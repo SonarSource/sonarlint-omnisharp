@@ -168,10 +168,6 @@
   </dependencies>
 
   <build>
-    <!-- The ZIP packaging copies this JAR under plugin/ using the file name as-is. Binaries explodes the
-         published ZIP only when that entry is plugin/<zip file name>.jar, so the file name must match the
-         ZIP module artifact (sonarlint-omnisharp-plugin-zip). The installed JAR keeps this module's artifact id. -->
-    <finalName>sonarlint-omnisharp-plugin-zip-${project.version}</finalName>
     <resources>
       <resource>
         <directory>src/main/resources</directory>
