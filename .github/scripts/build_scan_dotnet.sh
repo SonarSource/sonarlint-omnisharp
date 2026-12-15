@@ -46,8 +46,8 @@ dotnet sonarscanner begin \
   -d:sonar.cs.opencover.reportsPaths="./**/TestResults/coverage.**.xml"
 
 # Get OmniSharp fork from Binaries
-# The ZIP module depends on the packaged plugin JAR, which does not exist yet at this phase
-mvn generate-resources -B -DskipIts -Pdownload-omnisharp-for-building -pl omnisharp-plugin -am
+# The distributions module does not depend on the plugin JAR, which does not exist yet at this phase
+mvn generate-resources -B -DskipIts -Pdownload-omnisharp-for-building -pl omnisharp-distributions
 
 # Build and run .NET unit tests
 dotnet test omnisharp-dotnet/SonarLint.OmniSharp.DotNet.Services.sln \
