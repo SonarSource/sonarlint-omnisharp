@@ -43,7 +43,7 @@
 
   <properties>
     <gitRepositoryName>sonarlint-omnisharp</gitRepositoryName>
-    <artifactsToPublish>${project.groupId}:sonarlint-omnisharp-plugin:jar</artifactsToPublish>
+    <artifactsToPublish>${project.groupId}:sonarlint-omnisharp-plugin-zip:zip</artifactsToPublish>
     <!-- 2.1 adds the sonar-plugin-zip packaging, 2.1.1 names the JAR inside the ZIP after the ZIP module. Parent 88 still manages 2.0.0.3035. -->
     <version.sonar-packaging.plugin>2.1.1.13105</version.sonar-packaging.plugin>
     <junit.version>5.14.5</junit.version>

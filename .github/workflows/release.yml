@@ -22,7 +22,7 @@ jobs:
     with:
       version: ${{ inputs.version }}
       slackChannel: C02E6L5C01H # squad-devex-private
-      publishToBinaries: false
+      publishToBinaries: true
       mavenCentralSync: true
       # The plugin ZIP carries the OmniSharp distributions and is published to binaries, not Maven Central
       mavenCentralSyncExclude: ':sonarlint-omnisharp-plugin-zip@zip'
