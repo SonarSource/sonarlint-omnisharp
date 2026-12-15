@@ -98,6 +98,14 @@
       <artifactId>commons-io</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- Not packaged: makes the reactor build omnisharp-distributions first, even for a partial build (-pl ... -am or -T). -->
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>sonarlint-omnisharp-distributions</artifactId>
+      <version>${project.version}</version>
+      <type>pom</type>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
