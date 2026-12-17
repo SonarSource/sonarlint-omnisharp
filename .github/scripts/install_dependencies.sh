@@ -1,5 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-sudo apt-get update && \
-  sudo apt-get install -y mono-complete
+bash "$(dirname "$0")/add_mono_repository.sh"
+sudo apt-get install -y \
+  mono-complete \
+  mono-roslyn \
+  msbuild

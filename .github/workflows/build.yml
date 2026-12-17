@@ -176,8 +176,8 @@ jobs:
 
       - name: Install Mono tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y mono-complete
+          bash .github/scripts/add_mono_repository.sh
+          sudo apt-get install -y mono-complete mono-roslyn msbuild
           sudo rm -rf /var/lib/apt/lists/*
           dotnet tool install --global dotnet-sonarscanner --version 8.0
 
