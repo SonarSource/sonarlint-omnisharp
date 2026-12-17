@@ -12,7 +12,7 @@ curl --proto '=https' --tlsv1.2 -fsSL "https://keyserver.ubuntu.com/pks/lookup?o
 
 imported_fingerprints=$(gpg --homedir "$gpg_home" --batch --with-colons --list-keys \
   | awk -F: '$1 == "pub" { primary = 1; next } primary && $1 == "fpr" { print $10; primary = 0 }')
-if [ "$imported_fingerprints" != "$MONO_KEY_FINGERPRINT" ]; then
+if [[ "$imported_fingerprints" != "$MONO_KEY_FINGERPRINT" ]]; then
   echo "Expected only the Mono key ${MONO_KEY_FINGERPRINT}, got: ${imported_fingerprints:-none}" >&2
   exit 1
 fi
