@@ -75,8 +75,20 @@ public class OmnisharpServerController implements Startable {
       return state == ServerState.OMNISHARP_STARTED;
     }
 
-    public synchronized void processStarted(ProcessWrapper processWrapper, CompletableFuture<Void> startFuture, CompletableFuture<Void> loadProjectsFuture,
-      boolean loadProjectsOnDemand) {
+    public synchronized void processStartedWithProjectsLoadedOnDemand(ProcessWrapper processWrapper, CompletableFuture<Void> startFuture,
+      CompletableFuture<Void> loadProjectsFuture) {
+      initializeProcessStarted(processWrapper, startFuture, loadProjectsFuture);
+      this.loadProjectsFuture = this.startFuture;
+    }
+
+    public synchronized void processStartedWithProjectsToLoad(ProcessWrapper processWrapper, CompletableFuture<Void> startFuture,
+      CompletableFuture<Void> loadProjectsFuture) {
+      initializeProcessStarted(processWrapper, startFuture, loadProjectsFuture);
+      this.loadProjectsFuture = loadProjectsFuture
+        .thenRun(() -> LOG.info("Projects successfully loaded"));
+    }
+
+    private void initializeProcessStarted(ProcessWrapper processWrapper, CompletableFuture<Void> startFuture, CompletableFuture<Void> loadProjectsFuture) {
       this.processWrapper = processWrapper;
       this.terminationFuture = processWrapper.getTerminationFuture().whenComplete((r, t) -> {
         LOG.info("Omnisharp process terminated");
@@ -93,12 +105,6 @@ public class OmnisharpServerController implements Startable {
             LOG.info("OmniSharp successfully started");
           }
         });
-      if (loadProjectsOnDemand) {
-        this.loadProjectsFuture = this.startFuture;
-      } else {
-        this.loadProjectsFuture = loadProjectsFuture
-          .thenRun(() -> LOG.info("Projects successfully loaded"));
-      }
     }
 
     public synchronized void processStartFailed(IOException e) {
@@ -218,8 +224,10 @@ public class OmnisharpServerController implements Startable {
     try {
       var startedProcess = ProcessWrapper.start(processBuilder,
         s -> omnisharpResponseProcessor.handleOmnisharpOutput(startFuture, s), LOG::error);
-      stateMachine.processStarted(startedProcess, startFuture, loadProjectsFuture, cachedLoadProjectsOnDemand);
-      if (!cachedLoadProjectsOnDemand) {
+      if (cachedLoadProjectsOnDemand) {
+        stateMachine.processStartedWithProjectsLoadedOnDemand(startedProcess, startFuture, loadProjectsFuture);
+      } else {
+        stateMachine.processStartedWithProjectsToLoad(startedProcess, startFuture, loadProjectsFuture);
         scheduleProjectsLoadedVerification(startFuture, loadProjectsFuture);
       }
     } catch (IOException e) {
