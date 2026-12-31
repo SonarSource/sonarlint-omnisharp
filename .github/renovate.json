@@ -30,6 +30,13 @@
         "FluentAssertions"
       ],
       "allowedVersions": "<8"
+    },
+    {
+      "description": "Roslyn must match the version shipped with OmniSharp, otherwise OmniSharp fails to start: update it together with omnisharp.version (SLOMNI-242)",
+      "matchPackageNames": [
+        "Microsoft.CodeAnalysis.*"
+      ],
+      "enabled": false
     }
   ]
 }
